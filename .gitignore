@@ -1,0 +1,15 @@
+/target/
+/outputs/
+/CrabCap.exe
+/.vs/
+/.vscode/
+/.idea/
+*.pdb
+*.log
+*.tmp
+*.mp4
+*.aac
+*.zip
+settings.json
+Thumbs.db
+Desktop.ini

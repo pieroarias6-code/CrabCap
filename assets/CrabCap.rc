@@ -1,0 +1,27 @@
+1 ICON "assets\\CrabCap.ico"
+1 VERSIONINFO
+FILEVERSION 0,1,0,1
+PRODUCTVERSION 0,1,0,1
+FILEFLAGSMASK 0x3fL
+FILEFLAGS 0x2L
+FILEOS 0x40004L
+FILETYPE 0x1L
+BEGIN
+  BLOCK "StringFileInfo"
+  BEGIN
+    BLOCK "040904B0"
+    BEGIN
+      VALUE "CompanyName", "CrabCap\0"
+      VALUE "FileDescription", "CrabCap - Grabador de pantalla\0"
+      VALUE "FileVersion", "0.1.0-beta.1\0"
+      VALUE "InternalName", "CrabCap\0"
+      VALUE "OriginalFilename", "CrabCap.exe\0"
+      VALUE "ProductName", "CrabCap\0"
+      VALUE "ProductVersion", "0.1.0-beta.1\0"
+    END
+  END
+  BLOCK "VarFileInfo"
+  BEGIN
+    VALUE "Translation", 0x409, 1200
+  END
+END
