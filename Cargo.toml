@@ -2,6 +2,7 @@
 name = "crabcap"
 version = "0.1.0-beta.1"
 edition = "2024"
+license = "PolyForm-Noncommercial-1.0.0"
 description = "Grabador flotante y ligero para Windows"
 
 [dependencies]

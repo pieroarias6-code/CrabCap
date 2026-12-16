@@ -6,6 +6,10 @@ CrabCap nació como un proyecto para entretenerme y seguir dándole soporte en e
 
 **Beta 0.1.0-beta.1 para Windows x64** · Grabador de pantalla y juegos escrito en Rust. Graba en MP4 con H.264 y audio AAC usando Windows Graphics Capture, Media Foundation y WASAPI.
 
+
+## Licencia
+
+CrabCap se distribuye bajo [PolyForm Noncommercial 1.0.0](LICENSE). Permite el uso y las modificaciones para fines no comerciales. Para otros usos, solicita autorización al titular. La licencia incluye excepciones para determinadas organizaciones. Las dependencias conservan sus propias licencias.
 ## Instalación
 
 En **Releases**, descarga `CrabCap-0.1.0-beta.1-Windows-x64-Setup.exe`. Abre el instalador y elige si quieres un acceso directo en el escritorio. También puedes abrir CrabCap desde Inicio. El instalador es para tu cuenta de Windows y esta beta se distribuye sin firma digital.
