@@ -11,8 +11,11 @@ use windows::{
 };
 
 mod frames;
+#[cfg(test)]
+mod memory_test;
 mod session;
 mod sound;
+mod text_edges;
 use frames::Pixels;
 use session::Options;
 use sound::Audio;
@@ -34,6 +37,7 @@ fn free_bytes(folder: &Path) -> Option<u64> {
 }
 #[derive(Default)]
 pub struct Shared {
+    text_edges: bool,
     ready: AtomicBool,
     latest: Mutex<Option<Pixels>>,
     spare: Mutex<Vec<u8>>,
@@ -48,6 +52,7 @@ pub struct Shared {
 }
 pub struct Handler {
     shared: Arc<Shared>,
+    text_filter: text_edges::Filter,
     epoch: Instant,
     fps: u32,
     last_slot: Option<u64>,
@@ -67,6 +72,7 @@ impl GraphicsCaptureApiHandler for Handler {
         }
         Ok(Self {
             shared: ctx.flags.0,
+            text_filter: text_edges::Filter::default(),
             epoch: Instant::now(),
             fps: ctx.flags.1,
             last_slot: None,
@@ -96,11 +102,11 @@ impl GraphicsCaptureApiHandler for Handler {
                 Ok(p) => p,
                 Err(_) => {
                     self.shared.cpu.store(true, Ordering::Relaxed);
-                    frames::readback(frame, &self.shared)?
+                    frames::readback(frame, &self.shared, &mut self.text_filter)?
                 }
             }
         } else {
-            frames::readback(frame, &self.shared)?
+            frames::readback(frame, &self.shared, &mut self.text_filter)?
         };
         let old = self.shared.latest.lock().unwrap().replace(next);
         if let Some(old) = old {
@@ -131,7 +137,10 @@ impl Recording {
         Self::begin(s, opt)
     }
     fn begin(s: &Settings, options: Options) -> Result<Self, String> {
-        let shared = Arc::new(Shared::default());
+        let shared = Arc::new(Shared {
+            text_edges: s.compatibility && s.text_edges,
+            ..Default::default()
+        });
         if free_bytes(&s.folder).is_some_and(|b| b < RESERVE) {
             return Err(
                 "Quedan menos de 256 MiB libres. Elige otra carpeta o libera espacio.".into(),
@@ -287,8 +296,8 @@ impl Drop for MfSession {
 // frame at 30 Hz and avoids doubling file sizes with every FPS increase.
 fn video_rates(w: u32, h: u32, fps: u32, quality: Quality) -> (u32, u32) {
     let base = match quality {
-        Quality::Performance => 12_000_000.0,
-        Quality::Ultra => 21_000_000.0,
+        Quality::Performance => 17_000_000.0,
+        Quality::Ultra => 30_000_000.0,
     };
     let area = (f64::from(w) * f64::from(h) / (1920.0 * 1080.0)).powf(0.82);
     let motion = (f64::from(fps) / 60.0).powf(0.70);

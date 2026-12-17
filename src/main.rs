@@ -64,6 +64,7 @@ struct Settings {
     pc_volume: u16,
     protected: bool,
     compatibility: bool,
+    text_edges: bool,
     quality: Quality,
     hotkey: u16,
     light_theme: bool,
@@ -84,6 +85,7 @@ impl Default for Settings {
             pc_volume: 100,
             protected: false,
             compatibility: false,
+            text_edges: true,
             quality: Quality::Performance,
             hotkey: shortcut::DEFAULT,
             light_theme: false,
@@ -421,20 +423,15 @@ impl eframe::App for App {
         [0.; 4]
     }
     fn update(&mut self, ctx: &egui::Context, _: &mut eframe::Frame) {
-        if self.settings.capture_mode == CaptureMode::Window
+        let selecting_window = self.ui_panel == Some("settings")
+            && self.settings.capture_mode == CaptureMode::Window
             && !self.is_recording()
-            && self.last_window_refresh.elapsed().as_secs() >= 2
-        {
+            && ctx.input(|i| i.viewport().minimized != Some(true));
+        if selecting_window && self.last_window_refresh.elapsed().as_secs() >= 2 {
             self.windows = list_windows();
             self.last_window_refresh = Instant::now();
         }
         self.events(ctx);
-        let editing = self.ui_panel.is_some() && ctx.input(|i| i.focused);
-        self.controller.sync(
-            ctx,
-            &self.settings,
-            !self.close_pending && (!editing || self.recording),
-        );
         if self.minimize_at.is_some_and(|t| Instant::now() >= t) {
             self.minimize_at = None;
             if self.recording {
@@ -449,15 +446,29 @@ impl eframe::App for App {
         if !self.is_recording() {
             self.close_pending = false;
         }
-        let interval = if self.shortcut.selecting() {
-            16
-        } else if self.is_recording() {
-            50
-        } else {
-            300
-        };
-        ctx.request_repaint_after(std::time::Duration::from_millis(interval));
         self.draw_frontend(ctx);
+        let editing = self.ui_panel.is_some() && ctx.input(|i| i.focused);
+        self.controller.sync(
+            ctx,
+            &self.settings,
+            !self.close_pending && (!editing || self.recording),
+        );
+        // Input and controller events wake egui. Only visible timers need a tick.
+        use std::time::Duration;
+        if self.shortcut.selecting() {
+            ctx.request_repaint_after(Duration::from_millis(16));
+        }
+        if let Some(deadline) = self.minimize_at {
+            ctx.request_repaint_after(deadline.saturating_duration_since(Instant::now()));
+        }
+        if ctx.input(|i| i.viewport().minimized != Some(true)) {
+            if self.started.is_some() {
+                ctx.request_repaint_after(Duration::from_millis(250));
+            }
+            if self.ui_panel == Some("settings") && !self.is_recording() {
+                ctx.request_repaint_after(Duration::from_secs(2));
+            }
+        }
     }
 }
 fn main() -> eframe::Result {
@@ -474,6 +485,12 @@ fn main() -> eframe::Result {
             },
             record_system: !args.iter().any(|a| a == "--silent"),
             compatibility: args.iter().any(|a| a == "--compat"),
+            text_edges: !args.iter().any(|a| a == "--no-text-edges"),
+            quality: if args.iter().any(|a| a == "--ultra") {
+                Quality::Ultra
+            } else {
+                Quality::Performance
+            },
             protected: args.iter().any(|a| a == "--protected"),
             record_mic: args.iter().any(|s| s == "--mic"),
             ..Default::default()
@@ -496,7 +513,7 @@ fn main() -> eframe::Result {
         return Ok(());
     }
 
-    let mut app = App {
+    let app = App {
         logo: None,
         ui_panel: None,
         shortcut: shortcut::Shortcut::default(),
@@ -509,11 +526,10 @@ fn main() -> eframe::Result {
         started: None,
         mic_devices: Vec::new(),
         output_devices: Vec::new(),
-        windows: list_windows(),
+        windows: Vec::new(),
         last_window_refresh: Instant::now(),
         minimize_at: None,
     };
-    app.refresh_devices();
     let options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
             .with_icon(
@@ -539,6 +555,8 @@ mod tests {
         assert!(s.capture_mode == CaptureMode::Screen && s.quality == Quality::Ultra);
         assert_eq!((s.mic_volume, s.pc_volume), (100, 100));
         assert!(!s.compatibility && !s.protected);
+        assert!(s.text_edges);
+        s.text_edges = false;
         s.protected = true;
         s.compatibility = true;
         s.mic_volume = 155;
@@ -548,5 +566,6 @@ mod tests {
         assert_eq!((saved.fps, saved.hotkey), (30, 118));
         assert_eq!((saved.mic_volume, saved.pc_volume), (155, 40));
         assert!(saved.protected && saved.compatibility);
+        assert!(!saved.text_edges);
     }
 }

@@ -609,6 +609,13 @@ impl App {
             self.controller.pause();
         }
         self.ui_panel = Some(panel);
+        if panel == "settings"
+            && self.settings.capture_mode == CaptureMode::Window
+            && !self.is_recording()
+        {
+            self.windows = list_windows();
+            self.last_window_refresh = Instant::now();
+        }
         if panel == "shortcut" {
             self.shortcut.listen();
         }
@@ -748,6 +755,10 @@ impl App {
                 changed |= ui.selectable_value(&mut self.settings.compatibility, false, "Automática").on_hover_text("Usa texturas de la GPU cuando sea posible.").changed();
                 changed |= ui.selectable_value(&mut self.settings.compatibility, true, "Compatible").on_hover_text("Usa la ruta de captura anterior si la imagen falla. Windows elige el codificador.").changed();
             });
+            if self.settings.compatibility {
+                changed |= ui.checkbox(&mut self.settings.text_edges, "Reducir bordes de color en texto")
+                    .on_hover_text("Corrige letras sobre fondos neutros. Se pausa si detecta mucho movimiento o pocos fondos neutros. Desmárcalo para omitir el análisis.").changed();
+            }
             changed |= ui.checkbox(&mut self.settings.protected,"Proteger la grabación en partes de 5 minutos").changed();
             ui.small(if self.settings.protected {"Cada parte se guarda en un MP4 independiente. Si hay un corte, la parte abierta puede perderse."}else{"Se guardará un único MP4. Activa la protección para conservar las partes ya cerradas."});
             ui.separator();

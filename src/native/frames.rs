@@ -99,6 +99,7 @@ pub(super) fn texture(frame: &Frame, width: u32, height: u32) -> WinResult<Pixel
 pub(super) fn readback(
     frame: &mut Frame,
     shared: &Shared,
+    text_filter: &mut text_edges::Filter,
 ) -> Result<Pixels, Box<dyn std::error::Error + Send + Sync>> {
     let mut buffer = frame.buffer()?;
     let width = buffer.width() & !1;
@@ -111,8 +112,16 @@ pub(super) fn readback(
     if pitch < row || raw.len() < pitch * (height as usize - 1) + row {
         return Err("La textura de Windows está incompleta".into());
     }
-    for (dst, src) in data.chunks_exact_mut(row).zip(raw.chunks(pitch)) {
-        dst.copy_from_slice(&src[..row]);
+    if pitch == row {
+        let len = data.len();
+        data.copy_from_slice(&raw[..len]);
+    } else {
+        for (dst, src) in data.chunks_exact_mut(row).zip(raw.chunks(pitch)) {
+            dst.copy_from_slice(&src[..row]);
+        }
+    }
+    if shared.text_edges {
+        text_filter.apply(&mut data, row);
     }
     Ok(Pixels {
         data,

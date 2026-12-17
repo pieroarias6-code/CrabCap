@@ -1,4 +1,4 @@
-#define AppVersion "0.1.0-beta.1"
+#define AppVersion "0.1.0-beta.2"
 [Setup]
 AppId={{388625FC-94F9-4C41-AF48-781102AF88F7}
 AppName=CrabCap
@@ -16,7 +16,7 @@ OutputBaseFilename=CrabCap-{#AppVersion}-Windows-x64-Setup
 SetupIconFile=..\assets\CrabCap.ico
 UninstallDisplayIcon={app}\CrabCap.exe
 UninstallDisplayName=CrabCap
-VersionInfoVersion=0.1.0.1
+VersionInfoVersion=0.1.0.2
 VersionInfoDescription=CrabCap para Windows
 Compression=lzma2
 SolidCompression=yes

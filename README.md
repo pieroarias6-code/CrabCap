@@ -4,7 +4,7 @@
 
 CrabCap nació como un proyecto para entretenerme y seguir dándole soporte en el futuro. Lo desarrollé en Rust con ayuda de inteligencia artificial. Estoy abierto a sugerencias, críticas y comentarios, tanto buenos como malos.
 
-**Beta 0.1.0-beta.1 para Windows x64** · Grabador de pantalla y juegos escrito en Rust. Graba en MP4 con H.264 y audio AAC usando Windows Graphics Capture, Media Foundation y WASAPI.
+**Beta 0.1.0-beta.2 para Windows x64** · Grabador de pantalla y juegos escrito en Rust. Graba en MP4 con H.264 y audio AAC usando Windows Graphics Capture, Media Foundation y WASAPI.
 
 
 ## Licencia
@@ -12,7 +12,7 @@ CrabCap nació como un proyecto para entretenerme y seguir dándole soporte en e
 CrabCap se distribuye bajo [PolyForm Noncommercial 1.0.0](LICENSE). Permite el uso y las modificaciones para fines no comerciales. Para otros usos, solicita autorización al titular. La licencia incluye excepciones para determinadas organizaciones. Las dependencias conservan sus propias licencias.
 ## Instalación
 
-En **Releases**, descarga `CrabCap-0.1.0-beta.1-Windows-x64-Setup.exe`. Abre el instalador y elige si quieres un acceso directo en el escritorio. También puedes abrir CrabCap desde Inicio. El instalador es para tu cuenta de Windows y esta beta se distribuye sin firma digital.
+En **Releases**, descarga `CrabCap-0.1.0-beta.2-Windows-x64-Setup.exe`. Abre el instalador y elige si quieres un acceso directo en el escritorio. También puedes abrir CrabCap desde Inicio. El instalador es para tu cuenta de Windows y esta beta se distribuye sin firma digital.
 
 Usa Windows 10 versión 2004 o posterior, o Windows 11, con Media Foundation disponible. La aceleración de video depende de la GPU y del controlador.
 
@@ -45,6 +45,8 @@ El aviso se muestra sobre el escritorio sin tomar el foco. En pantalla completa 
 
 ## Captura y rendimiento
 
+En **Compatible**, la opción **Reducir bordes de color en texto** está activada de forma predeterminada. El filtro toma una pequeña muestra de cada imagen y se pausa si detecta pocos fondos grises uniformes o mucho movimiento fuera de esos fondos. Puede reactivarse en menús o escenas de juego con grandes zonas neutras. Desmárcala para omitir el análisis y conservar todos los colores antes de la compresión. La opción **Automática** no aplica el filtro.
+
 Se usa Windows Graphics Capture para el monitor principal o una ventana visible. Si la ventana cambia de tamaño, se conserva la resolución inicial con bandas cuando hagan falta. Si el codificador se atrasa, el programa da prioridad a la imagen reciente. El contador de omitidos mide intervalos de codificación perdidos. Una escena estática puede repetir imágenes aunque marque cero. El audio mantiene una cola limitada. Si se desconecta una fuente durante la grabación se muestra un aviso.
 
 La aplicación usa Media Foundation y no necesita FFmpeg. Se admite SDR. Quedan por medir el rendimiento en juegos y la compatibilidad con HDR y otros controladores.
@@ -55,7 +57,7 @@ La aplicación usa Media Foundation y no necesita FFmpeg. Se admite SDR. Quedan 
 
 En Ajustes de captura, Rendimiento prioriza el tamaño y Ultra conserva más detalle en movimiento. El panel calcula una estimación en GB decimales para media hora según la ventana o el monitor, los FPS y el audio. El tamaño final puede cambiar según la escena y el controlador.
 
-Para 1080p a 60 FPS, CrabCap solicita una media de 12 Mb/s en Rendimiento y 21 Mb/s en Ultra. Ajusta la tasa según el área y los FPS. Solicita tasa variable con un pico del 160 % del objetivo, hasta 100 Mb/s. Si Windows rechaza la negociación de tasa variable, vuelve a solicitar el perfil con la tasa media y el intervalo de fotogramas clave. La grabación solicita H.264 High con un fotograma clave cada segundo y, al activar el audio, AAC estéreo a 192 kb/s. Se comprime en una pasada durante la captura, sin reconvertir el MP4 al detener.
+Para 1080p a 60 FPS, CrabCap solicita una media de 17 Mb/s en Rendimiento y 30 Mb/s en Ultra. Ajusta la tasa según la resolución y los FPS. El promedio real puede ser mucho menor al grabar el escritorio. Las escenas con mucho movimiento pueden ocupar más espacio. CrabCap solicita tasa variable con un pico del 160 % del objetivo, hasta 100 Mb/s. Si Windows rechaza la negociación de tasa variable, vuelve a solicitar el perfil con la tasa media y el intervalo de fotogramas clave. La grabación solicita H.264 High con un fotograma clave cada segundo y, al activar el audio, AAC estéreo a 192 kb/s. Se comprime en una pasada durante la captura, sin reconvertir el MP4 al detener.
 
 La compresión H.264 puede perder detalle. Este cambio se aplica a los videos nuevos.
 

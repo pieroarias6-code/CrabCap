@@ -197,6 +197,12 @@ impl Part {
             .into_iter()
             .chain([Route::Compatible, Route::Software])
         {
+            #[cfg(test)]
+            if std::env::var_os("CRABCAP_TEST_SOFTWARE_ONLY").is_some()
+                && !matches!(route, Route::Software)
+            {
+                continue;
+            }
             if !matches!(route, Route::Direct(_)) {
                 shared.cpu.store(true, Ordering::Release);
                 frame
